@@ -1,6 +1,7 @@
 "use client";
 
 import type { ForecastDay } from "@/types/planet";
+import WeatherIcon from "@/components/WeatherIcon";
 
 /**
  * Ligne de prévision quotidienne — style Apple Weather.
@@ -46,7 +47,9 @@ export default function ForecastRow({
       </span>
 
       {/* Icône météo */}
-      <span className="w-8 text-center text-lg">{item.icon}</span>
+      <span className="flex w-8 items-center justify-center">
+        <WeatherIcon icon={item.icon} size={24} />
+      </span>
 
       {/* Température basse */}
       <span className="w-10 text-right text-sm text-white/40">{item.low}°</span>

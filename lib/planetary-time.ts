@@ -255,6 +255,33 @@ export function getMoonPhaseInfo(): MoonPhaseInfo {
   return { ageDays: Math.round(age * 10) / 10, illumination: illum, emoji, name, tempLit, tempDark };
 }
 
+/**
+ * Retourne l'emoji et le nom de la phase lunaire pour un jour donné (offset en jours par rapport à maintenant).
+ */
+export function getMoonPhaseForDay(dayOffset: number): { emoji: string; name: string; illumination: number } {
+  const SYNODIC = 29.53059;
+  const msPerDay = 86_400_000;
+  const newMoonRef = Date.UTC(2026, 2, 19, 2, 23, 0);
+  const targetMs = Date.now() + dayOffset * msPerDay;
+  const daysSinceNew = ((targetMs - newMoonRef) % (SYNODIC * msPerDay) + SYNODIC * msPerDay) % (SYNODIC * msPerDay) / msPerDay;
+  const age = daysSinceNew;
+  const illum = (1 - Math.cos((2 * Math.PI * age) / SYNODIC)) / 2;
+
+  let emoji: string;
+  let name: string;
+  if (age < 1.85) { emoji = "🌑"; name = "Nouvelle Lune"; }
+  else if (age < 7.38) { emoji = "🌒"; name = "Croissant croissant"; }
+  else if (age < 9.22) { emoji = "🌓"; name = "Premier Quartier"; }
+  else if (age < 14.77) { emoji = "🌔"; name = "Gibbeuse croissante"; }
+  else if (age < 16.61) { emoji = "🌕"; name = "Pleine Lune"; }
+  else if (age < 22.15) { emoji = "🌖"; name = "Gibbeuse décroissante"; }
+  else if (age < 23.99) { emoji = "🌗"; name = "Dernier Quartier"; }
+  else if (age < 29.53) { emoji = "🌘"; name = "Croissant décroissant"; }
+  else { emoji = "🌑"; name = "Nouvelle Lune"; }
+
+  return { emoji, name, illumination: illum };
+}
+
 /* ═══════════════════ Labels jours terrestres ═══════════════════ */
 
 const JOURS_FR = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];

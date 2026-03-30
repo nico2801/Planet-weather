@@ -4,8 +4,8 @@ import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { useCallback, useEffect } from "react";
 
 /**
- * Planète interactive en arrière-plan.
- * Réagit à la souris (parallaxe) et tourne lentement.
+ * Planete en arriere-plan --- vraies images NASA.
+ * Parallax souris + rotation lente + halo lumineux.
  */
 
 interface PlanetOrbProps {
@@ -15,107 +15,44 @@ interface PlanetOrbProps {
   slug: string;
 }
 
-/** Rendu SVG spécifique par planète (anneaux Saturne, tache Jupiter, etc.) */
-function getPlanetExtra(slug: string, color: string) {
-  switch (slug) {
-    case "soleil":
-      return (
-        <>
-          {/* Couronne / rayons */}
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-            <line
-              key={a}
-              x1="150"
-              y1="150"
-              x2={150 + 130 * Math.cos((a * Math.PI) / 180)}
-              y2={150 + 130 * Math.sin((a * Math.PI) / 180)}
-              stroke={color}
-              strokeWidth="3"
-              opacity="0.2"
-            />
-          ))}
-          {/* Taches solaires */}
-          <circle cx="135" cy="145" r="8" fill="#8B4513" opacity="0.35" />
-          <circle cx="165" cy="130" r="5" fill="#8B4513" opacity="0.3" />
-          <circle cx="155" cy="165" r="6" fill="#8B4513" opacity="0.25" />
-        </>
-      );
-    case "lune":
-      return (
-        <>
-          {/* Cratères */}
-          <circle cx="130" cy="125" r="14" fill="#555" opacity="0.3" />
-          <circle cx="170" cy="155" r="10" fill="#555" opacity="0.25" />
-          <circle cx="145" cy="175" r="8" fill="#555" opacity="0.2" />
-          <circle cx="165" cy="120" r="6" fill="#555" opacity="0.2" />
-          {/* Ombre de phase (nouvelle lune — face sombre) */}
-          <circle cx="170" cy="150" r="88" fill="black" opacity="0.35" />
-        </>
-      );
-    case "saturne":
-      return (
-        <ellipse
-          cx="150"
-          cy="150"
-          rx="130"
-          ry="30"
-          fill="none"
-          stroke={color}
-          strokeWidth="8"
-          opacity="0.4"
-          transform="rotate(-20, 150, 150)"
-        />
-      );
-    case "jupiter":
-      return (
-        <>
-          {/* Bandes */}
-          <ellipse cx="150" cy="120" rx="80" ry="8" fill={color} opacity="0.2" />
-          <ellipse cx="150" cy="145" rx="85" ry="6" fill={color} opacity="0.15" />
-          <ellipse cx="150" cy="175" rx="75" ry="7" fill={color} opacity="0.2" />
-          {/* Tache Rouge */}
-          <ellipse cx="180" cy="160" rx="18" ry="12" fill="#FF6347" opacity="0.4" />
-        </>
-      );
-    case "mars":
-      return (
-        <>
-          {/* Calotte polaire */}
-          <ellipse cx="150" cy="82" rx="35" ry="10" fill="white" opacity="0.25" />
-        </>
-      );
-    case "neptune":
-      return (
-        <>
-          {/* Tache sombre */}
-          <ellipse cx="130" cy="140" rx="20" ry="14" fill="#1A237E" opacity="0.4" />
-        </>
-      );
-    default:
-      return null;
-  }
-}
+/* --- Mapping slug -> image + taille + zoom ---- */
 
-export default function PlanetOrb({ color, colorSecondary, colorTertiary, slug }: PlanetOrbProps) {
+const PLANET_IMAGES: Record<string, { src: string; size: number; round: boolean; scale: number; aspect?: number }> = {
+  soleil:  { src: "/planets/soleil.jpg",  size: 420, round: true,  scale: 1.22 },
+  mercure: { src: "/planets/mercure.jpg", size: 340, round: true,  scale: 1.22 },
+  venus:   { src: "/planets/venus.jpg",   size: 380, round: true,  scale: 1.2  },
+  terre:   { src: "/planets/terre.jpg",   size: 400, round: true,  scale: 1.14 },
+  lune:    { src: "/planets/lune.jpg",    size: 380, round: true,  scale: 1.18 },
+  mars:    { src: "/planets/mars.jpg",    size: 380, round: true,  scale: 1.16 },
+  jupiter: { src: "/planets/jupiter.jpg", size: 440, round: true,  scale: 1.16 },
+  saturne: { src: "/planets/saturne.jpg", size: 700, round: false, scale: 1,    aspect: 2233 / 4613 },
+  uranus:  { src: "/planets/uranus.png",  size: 380, round: true,  scale: 1.14 },
+  neptune: { src: "/planets/neptune.jpg", size: 380, round: true,  scale: 1.2  },
+  pluton:  { src: "/planets/pluton.jpg",  size: 320, round: true,  scale: 1.16 },
+};
+
+/* --- Composant principal ---- */
+
+export default function PlanetOrb(props: PlanetOrbProps) {
+  const { color, slug } = props;
+
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const springX = useSpring(mouseX, { stiffness: 50, damping: 20 });
-  const springY = useSpring(mouseY, { stiffness: 50, damping: 20 });
+  const springX = useSpring(mouseX, { stiffness: 40, damping: 22 });
+  const springY = useSpring(mouseY, { stiffness: 40, damping: 22 });
 
-  const rotateX = useTransform(springY, [-300, 300], [8, -8]);
-  const rotateY = useTransform(springX, [-300, 300], [-8, 8]);
-  const translateX = useTransform(springX, [-300, 300], [-15, 15]);
-  const translateY = useTransform(springY, [-300, 300], [-15, 15]);
+  const rotateX = useTransform(springY, [-300, 300], [6, -6]);
+  const rotateY = useTransform(springX, [-300, 300], [-6, 6]);
+  const translateX = useTransform(springX, [-300, 300], [-18, 18]);
+  const translateY = useTransform(springY, [-300, 300], [-18, 18]);
 
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
-      mouseX.set(e.clientX - centerX);
-      mouseY.set(e.clientY - centerY);
+      mouseX.set(e.clientX - window.innerWidth / 2);
+      mouseY.set(e.clientY - window.innerHeight / 2);
     },
-    [mouseX, mouseY]
+    [mouseX, mouseY],
   );
 
   useEffect(() => {
@@ -123,66 +60,75 @@ export default function PlanetOrb({ color, colorSecondary, colorTertiary, slug }
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [handleMouseMove]);
 
+  const planet = PLANET_IMAGES[slug] ?? { src: "", size: 380, round: true, scale: 1.15 };
+  const imgW = planet.size;
+  const imgH = planet.aspect ? Math.round(planet.size * planet.aspect) : planet.size;
+
   return (
     <motion.div
       className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
-      initial={{ opacity: 0, scale: 0.8 }}
+      initial={{ opacity: 0, scale: 0.75 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1.2, ease: "easeOut" }}
+      exit={{ opacity: 0, scale: 0.75 }}
+      transition={{ duration: 1.0, ease: "easeOut" }}
       key={slug}
     >
-      <motion.div
-        style={{
-          rotateX,
-          rotateY,
-          x: translateX,
-          y: translateY,
-          perspective: 800,
-        }}
-        className="relative"
-      >
-        <svg
-          width="400"
-          height="400"
-          viewBox="0 0 300 300"
-          className="opacity-40"
-          style={{ animation: "planet-rotate 60s linear infinite" }}
-        >
-          <defs>
-            {/* Gradient principal sphérique */}
-            <radialGradient id={`planet-grad-${slug}`} cx="40%" cy="35%" r="50%">
-              <stop offset="0%" stopColor={colorTertiary} stopOpacity="1" />
-              <stop offset="50%" stopColor={color} stopOpacity="0.9" />
-              <stop offset="100%" stopColor={colorSecondary} stopOpacity="0.6" />
-            </radialGradient>
-            {/* Lumière spéculaire */}
-            <radialGradient id={`planet-light-${slug}`} cx="35%" cy="30%" r="30%">
-              <stop offset="0%" stopColor="white" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="white" stopOpacity="0" />
-            </radialGradient>
-            {/* Ombre */}
-            <radialGradient id={`planet-shadow-${slug}`} cx="70%" cy="65%" r="50%">
-              <stop offset="0%" stopColor="transparent" stopOpacity="0" />
-              <stop offset="70%" stopColor="black" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="black" stopOpacity="0.5" />
-            </radialGradient>
-          </defs>
-          {/* Corps de la planète */}
-          <circle cx="150" cy="150" r="90" fill={`url(#planet-grad-${slug})`} />
-          {/* Extras spécifiques */}
-          {getPlanetExtra(slug, color)}
-          {/* Lumière */}
-          <circle cx="150" cy="150" r="90" fill={`url(#planet-light-${slug})`} />
-          {/* Ombre */}
-          <circle cx="150" cy="150" r="90" fill={`url(#planet-shadow-${slug})`} />
-        </svg>
-      </motion.div>
-
-      {/* Halo lumineux diffus */}
+      {/* Double halo : large + concentre */}
       <div
-        className="absolute h-[600px] w-[600px] rounded-full opacity-20 blur-3xl"
-        style={{ backgroundColor: color }}
+        className="absolute rounded-full opacity-25 blur-[120px]"
+        style={{ width: 700, height: 700, backgroundColor: color }}
       />
+      <div
+        className="absolute rounded-full opacity-15 blur-[60px]"
+        style={{ width: 400, height: 400, backgroundColor: color }}
+      />
+
+      {/* Planete avec parallax */}
+      <motion.div
+        style={{ rotateX, rotateY, x: translateX, y: translateY, perspective: 1000 }}
+        className="relative"
+        animate={slug !== "saturne" ? { rotate: 360 } : undefined}
+        transition={slug !== "saturne" ? {
+          rotate: { duration: 80, repeat: Infinity, ease: "linear" },
+        } : undefined}
+      >
+        <motion.div
+          className="drop-shadow-2xl"
+          style={{
+            width: imgW,
+            height: imgH,
+            overflow: "hidden",
+            ...(planet.round ? {
+              borderRadius: "50%",
+              maskImage: "radial-gradient(circle, black 55%, transparent 72%)",
+              WebkitMaskImage: "radial-gradient(circle, black 55%, transparent 72%)",
+            } : {
+              maskImage: "radial-gradient(ellipse 50% 48% at center, black 60%, transparent 90%)",
+              WebkitMaskImage: "radial-gradient(ellipse 50% 48% at center, black 60%, transparent 90%)",
+            }),
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={planet.src}
+            alt={slug}
+            width={imgW}
+            height={imgH}
+            className="h-full w-full object-cover opacity-90"
+            style={{ transform: `scale(${planet.scale})` }}
+            draggable={false}
+          />
+          {/* Ombre portee interne pour donner du relief */}
+          {planet.round && (
+            <div
+              className="absolute inset-0 rounded-full"
+              style={{
+                background: "radial-gradient(circle at 38% 34%, rgba(255,255,255,0.18) 0%, transparent 50%), radial-gradient(circle at 67% 63%, rgba(0,0,0,0.5) 0%, transparent 70%)",
+              }}
+            />
+          )}
+        </motion.div>
+      </motion.div>
     </motion.div>
   );
 }

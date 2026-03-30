@@ -51,6 +51,7 @@ export default async function PlanetPage({ params }: { params: Promise<{ slug: s
           forecast={planet.forecast}
           color={planet.color}
           colorSecondary={planet.colorSecondary}
+          slug={planet.slug}
         />
 
         {/* Grille de détails */}
