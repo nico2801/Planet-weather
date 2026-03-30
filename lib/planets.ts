@@ -66,12 +66,12 @@ export const planets: PlanetData[] = [
     seasons:
       "Pas de saisons. Cycle d'activité de ~11 ans (taches, éruptions). Le cycle 25 actuel approche de son maximum avec une augmentation des éjections de masse coronale.",
     forecast: [
-      { day: "d1", icon: "🔥", condition: "Taches actives", high: 5508, low: 5500 },
-      { day: "d2", icon: "💥", condition: "Éruption classe M", high: 5512, low: 5498 },
-      { day: "d3", icon: "🔥", condition: "Vent rapide", high: 5506, low: 5501 },
+      { day: "d1", icon: "☀️", condition: "Taches actives", high: 5508, low: 5500 },
+      { day: "d2", icon: "☀️", condition: "Éruption classe M", high: 5512, low: 5498 },
+      { day: "d3", icon: "☀️", condition: "Vent rapide", high: 5506, low: 5501 },
       { day: "d4", icon: "☀️", condition: "Calme relatif", high: 5504, low: 5503 },
-      { day: "d5", icon: "💥", condition: "Éjection coronale", high: 5510, low: 5497 },
-      { day: "d6", icon: "🔥", condition: "Taches multiples", high: 5507, low: 5501 },
+      { day: "d5", icon: "☀️", condition: "Éjection coronale", high: 5510, low: 5497 },
+      { day: "d6", icon: "☀️", condition: "Taches multiples", high: 5507, low: 5501 },
       { day: "d7", icon: "☀️", condition: "Déclin d'activité", high: 5504, low: 5502 },
     ],
   },
